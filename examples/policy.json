@@ -1,0 +1,13 @@
+{
+  "default_strategy": "tokenize",
+  "min_confidence": 0.5,
+  "preserve_empty": true,
+  "exempt_columns": ["customer_id", "order_id", "product_name"],
+  "kind_strategies": {
+    "ipv4": "partial_mask"
+  },
+  "column_rules": [
+    { "column": "age", "strategy": "generalize_number:10" },
+    { "column": "order_date", "strategy": "generalize_date_month" }
+  ]
+}

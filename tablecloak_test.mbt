@@ -86,3 +86,52 @@ test "audit_csv produces accurate risk report for sensitive tables" {
   assert_eq(rep.sensitive_column_count, 3)
   assert_true(rep.to_markdown().contains("bank_card"))
 }
+
+///|
+test "parse_policy_json integrates with cloak_csv and restore_embedded" {
+  let cfg =
+    #|{
+    #|  "default_strategy": "tokenize",
+    #|  "exempt_columns": ["order_id"],
+    #|  "column_rules": [
+    #|    { "column": "amount", "strategy": "generalize_number:100" }
+    #|  ]
+    #|}
+  let pol = @tablecloak.parse_policy_json(cfg)
+  let raw = "order_id\t姓名\tphone\tamount\nO1\t赵六\t13600136000\t245\n"
+  let cloaked = @tablecloak.cloak_csv(raw, policy=pol)
+  assert_eq(cloaked.table.dialect.delimiter, '\t')
+  assert_eq(cloaked.table.rows[0][1], "NAME_0001")
+  assert_eq(cloaked.table.rows[0][2], "PHONE_0001")
+  assert_eq(cloaked.table.rows[0][3], "200-299")
+  let ai_table = "segment\tsummary\nVIP\tContact NAME_0001 via PHONE_0001\n"
+  let restored = @tablecloak.restore_csv(
+    ai_table,
+    cloaked.vault,
+    restore_embedded=true,
+  )
+  assert_eq(restored.table.rows[0][1], "Contact 赵六 via 13600136000")
+}
+
+///|
+test "batch 50-row roundtrip preserves uniqueness and lossless restoration" {
+  let buf = StringBuilder()
+  buf.write_string("row_id,email,phone,sku\n")
+  for i = 0; i < 50; i = i + 1 {
+    let suffix = if i < 10 { "0\{i}" } else { "\{i}" }
+    let phone = "138001380\{suffix}"
+    let email = "user\{i}@example.com"
+    buf.write_string("\{i},\{email},\{phone},SKU-\{i % 5}\n")
+  }
+  let raw = buf.to_string()
+  let cloaked = @tablecloak.cloak_csv(raw)
+  assert_eq(cloaked.vault.len(), 100)
+  assert_eq(cloaked.total_transformed_cells, 100)
+  let vault_json = cloaked.vault.to_json_string()
+  let restored = @tablecloak.restore_csv_with_vault_json(
+    cloaked.csv_text,
+    vault_json,
+  )
+  assert_eq(restored.csv_text, raw)
+  assert_eq(restored.restored_cells, 100)
+}

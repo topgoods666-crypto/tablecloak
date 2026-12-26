@@ -1,5 +1,5 @@
-// import {
-//   "topgoods666-crypto/tablecloak" @lib,
-// }
+import {
+  "topgoods666-crypto/tablecloak" @tc,
+}
 
 pkgtype(kind: "executable")
