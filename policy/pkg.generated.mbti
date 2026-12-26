@@ -1,0 +1,64 @@
+// Generated file, DON'T EDIT IT
+package "topgoods666-crypto/tablecloak/policy"
+
+import {
+  "moonbitlang/core/debug",
+  "topgoods666-crypto/tablecloak/detector",
+}
+
+// Values
+pub fn apply_stateless(String, @detector.PiiKind, MaskStrategy) -> String
+
+pub fn generalize_date_month(String) -> String
+
+pub fn generalize_date_year(String) -> String
+
+pub fn generalize_number(String, Int32) -> String
+
+pub fn partial_mask(String, @detector.PiiKind) -> String
+
+pub fn salted_hash(String, String) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CloakPolicy {
+  default_strategy : MaskStrategy
+  min_confidence : Double
+  preserve_empty : Bool
+  exempt_columns : Array[String]
+  column_rules : Array[ColumnRule]
+  kind_strategies : Map[@detector.PiiKind, MaskStrategy]
+}
+pub fn CloakPolicy::default() -> Self
+pub fn CloakPolicy::find_column_rule(Self, String) -> ColumnRule?
+pub fn CloakPolicy::is_exempt(Self, String) -> Bool
+pub fn CloakPolicy::partial_mask_default() -> Self
+pub fn CloakPolicy::resolve(Self, String, @detector.PiiKind?) -> (MaskStrategy, @detector.PiiKind?)
+pub fn CloakPolicy::with_column_rule(Self, String, MaskStrategy, kind_override? : @detector.PiiKind?) -> Self
+pub fn CloakPolicy::with_exempt(Self, String) -> Self
+pub fn CloakPolicy::with_kind_strategy(Self, @detector.PiiKind, MaskStrategy) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ColumnRule {
+  column : String
+  strategy : MaskStrategy
+  kind_override : @detector.PiiKind?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MaskStrategy {
+  Keep
+  Tokenize
+  PartialMask
+  Redact(String)
+  Hash(String)
+  GeneralizeNumber(Int32)
+  GeneralizeDateYear
+  GeneralizeDateMonth
+}
+
+// Type aliases
+
+// Traits
