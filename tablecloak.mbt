@@ -4,7 +4,7 @@
 pub(all) suberror TableCloakError {
   Csv(@csv.CsvError)
   Vault(@vault.VaultError)
-  Policy(String)
+  Policy(@policy.PolicyError)
 }
 
 ///|

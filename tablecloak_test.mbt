@@ -45,3 +45,34 @@ test "cloak_csv respects mixed policy strategies and exempt columns" {
   // Exempt column remains untouched.
   assert_eq(cloaked.table.rows[0][5], "support@brand.com")
 }
+
+///|
+test "cloak_tables preserves cross-table join keys and restores losslessly" {
+  let customers = "customer_name,phone,email\n" +
+    "张三,13800138000,zs@shop.cn\n" +
+    "李四,13900139000,ls@shop.cn\n"
+  let orders = "order_id,buyer_phone,sku,amount\n" +
+    "O-101,13800138000,SKU-A,120.0\n" +
+    "O-102,13900139000,SKU-B,88.5\n" +
+    "O-103,13800138000,SKU-C,210.0\n"
+  let multi = @tablecloak.cloak_tables([
+    { name: "customers.csv", csv_text: customers, },
+    { name: "orders.csv", csv_text: orders, },
+  ])
+  let c_out = multi.tables.get("customers.csv").unwrap()
+  let o_out = multi.tables.get("orders.csv").unwrap()
+  // Phone token in customers.csv matches buyer_phone token in orders.csv!
+  assert_eq(c_out.table.rows[0][1], o_out.table.rows[0][1])
+  assert_eq(c_out.table.rows[0][1], o_out.table.rows[2][1])
+  assert_eq(c_out.table.rows[1][1], o_out.table.rows[1][1])
+  // Restore both tables back to original bytes.
+  let restored = @tablecloak.restore_tables(
+    [
+      { name: "customers.csv", csv_text: c_out.csv_text, },
+      { name: "orders.csv", csv_text: o_out.csv_text, },
+    ],
+    multi.vault,
+  )
+  assert_eq(restored.tables.get("customers.csv").unwrap().csv_text, customers)
+  assert_eq(restored.tables.get("orders.csv").unwrap().csv_text, orders)
+}

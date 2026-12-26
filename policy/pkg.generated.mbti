@@ -15,11 +15,19 @@ pub fn generalize_date_year(String) -> String
 
 pub fn generalize_number(String, Int32) -> String
 
+pub fn parse_strategy(String) -> MaskStrategy raise PolicyError
+
 pub fn partial_mask(String, @detector.PiiKind) -> String
 
 pub fn salted_hash(String, String) -> String
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror PolicyError {
+  InvalidJson(String)
+  InvalidField(String)
+  UnknownStrategy(String)
+}
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -33,6 +41,7 @@ pub(all) struct CloakPolicy {
 }
 pub fn CloakPolicy::default() -> Self
 pub fn CloakPolicy::find_column_rule(Self, String) -> ColumnRule?
+pub fn CloakPolicy::from_json_string(String) -> Self raise PolicyError
 pub fn CloakPolicy::is_exempt(Self, String) -> Bool
 pub fn CloakPolicy::partial_mask_default() -> Self
 pub fn CloakPolicy::resolve(Self, String, @detector.PiiKind?) -> (MaskStrategy, @detector.PiiKind?)

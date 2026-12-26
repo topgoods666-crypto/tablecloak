@@ -14,11 +14,17 @@ pub fn cloak_csv(String, policy? : @policy.CloakPolicy, vault? : @vault.Vault, h
 
 pub fn cloak_table(@csv.CsvTable, policy? : @policy.CloakPolicy, vault? : @vault.Vault) -> CloakOutput
 
+pub fn cloak_tables(Array[NamedCsv], policy? : @policy.CloakPolicy, vault? : @vault.Vault, has_header? : Bool) -> MultiTableCloakOutput raise TableCloakError
+
+pub fn parse_policy_json(String) -> @policy.CloakPolicy raise TableCloakError
+
 pub fn restore_csv(String, @vault.Vault, has_header? : Bool, restore_embedded? : Bool) -> RestoreOutput raise TableCloakError
 
 pub fn restore_csv_with_vault_json(String, String, has_header? : Bool, restore_embedded? : Bool) -> RestoreOutput raise TableCloakError
 
 pub fn restore_table(@csv.CsvTable, @vault.Vault, restore_embedded? : Bool) -> RestoreOutput
+
+pub fn restore_tables(Array[NamedCsv], @vault.Vault, has_header? : Bool, restore_embedded? : Bool) -> MultiTableRestoreOutput raise TableCloakError
 
 pub fn restore_text(String, @vault.Vault) -> String
 
@@ -29,7 +35,7 @@ pub fn scan_csv(String, min_confidence? : Double, has_header? : Bool) -> Array[@
 pub(all) suberror TableCloakError {
   Csv(@csv.CsvError)
   Vault(@vault.VaultError)
-  Policy(String)
+  Policy(@policy.PolicyError)
 }
 
 // Types and methods
@@ -49,6 +55,25 @@ pub(all) struct ColumnAction {
   kind : @detector.PiiKind?
   strategy : @policy.MaskStrategy
   transformed_cells : Int32
+}
+
+pub struct MultiTableCloakOutput {
+  tables : Map[String, CloakOutput]
+  order : Array[String]
+  vault : @vault.Vault
+  total_transformed_cells : Int32
+}
+
+pub struct MultiTableRestoreOutput {
+  tables : Map[String, RestoreOutput]
+  order : Array[String]
+  total_restored_cells : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NamedCsv {
+  name : String
+  csv_text : String
 }
 
 pub struct RestoreOutput {

@@ -60,3 +60,45 @@ test "policy resolve honors exempt columns explicit rules and kind overrides" {
   let (s4, _) = pol.resolve("phone", Some(@detector.PiiKind::ChinaPhone))
   assert_eq(s4, @policy.MaskStrategy::Tokenize)
 }
+
+///|
+test "CloakPolicy::from_json_string parses strategies exempts and column rules" {
+  let cfg =
+    #|{
+    #|  "default_strategy": "tokenize",
+    #|  "min_confidence": 0.6,
+    #|  "preserve_empty": true,
+    #|  "exempt_columns": ["store_name"],
+    #|  "kind_strategies": {
+    #|    "email": "partial_mask",
+    #|    "ipv4": "redact:[IP_HIDDEN]"
+    #|  },
+    #|  "column_rules": [
+    #|    { "column": "age", "strategy": "generalize_number:10" },
+    #|    { "column": "order_date", "strategy": "generalize_date_month" },
+    #|    { "column": "buyer_id", "strategy": "hash:my-secret", "kind": "custom:buyer" }
+    #|  ]
+    #|}
+  let pol = @policy.CloakPolicy::from_json_string(cfg)
+  assert_eq(pol.default_strategy, @policy.MaskStrategy::Tokenize)
+  assert_eq(pol.min_confidence, 0.6)
+  assert_true(pol.is_exempt("store_name"))
+  let (e_strat, _) = pol.resolve("email", Some(@detector.PiiKind::Email))
+  assert_eq(e_strat, @policy.MaskStrategy::PartialMask)
+  let (ip_strat, _) = pol.resolve("client_ip", Some(@detector.PiiKind::Ipv4))
+  assert_eq(ip_strat, @policy.MaskStrategy::Redact("[IP_HIDDEN]"))
+  let (age_strat, _) = pol.resolve("age", None)
+  assert_eq(age_strat, @policy.MaskStrategy::GeneralizeNumber(10))
+  let (date_strat, _) = pol.resolve("order_date", None)
+  assert_eq(date_strat, @policy.MaskStrategy::GeneralizeDateMonth)
+}
+
+///|
+test "parse_strategy rejects unknown strategy names" {
+  let res : Result[@policy.MaskStrategy, @policy.PolicyError] = Ok(
+    @policy.parse_strategy("teleport"),
+  ) catch {
+    err => Err(err)
+  }
+  assert_true(res is Err(@policy.PolicyError::UnknownStrategy("teleport")))
+}
