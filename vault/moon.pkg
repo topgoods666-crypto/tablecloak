@@ -1,3 +1,4 @@
 import {
+  "moonbitlang/core/json",
   "topgoods666-crypto/tablecloak/detector",
 }
