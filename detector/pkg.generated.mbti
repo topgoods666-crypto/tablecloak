@@ -6,9 +6,21 @@ import {
 }
 
 // Values
+pub fn detect_cell(String) -> CellDetection?
+
+pub fn is_secret_key(String) -> Bool
+
 pub fn is_valid_bank_card(String) -> Bool
 
 pub fn is_valid_china_id(String) -> Bool
+
+pub fn is_valid_china_phone(String) -> Bool
+
+pub fn is_valid_email(String) -> Bool
+
+pub fn is_valid_intl_phone(String) -> Bool
+
+pub fn is_valid_ipv4(String) -> Bool
 
 // Errors
 
