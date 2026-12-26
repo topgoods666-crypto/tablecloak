@@ -70,3 +70,42 @@ test "detect_cell assigns expected PiiKind precedence" {
   )
   assert_true(@detector.detect_cell("SKU-9988") is None)
 }
+
+///|
+test "header heuristics handle chinese english and non-pii names" {
+  assert_eq(
+    @detector.infer_header_hint("客户姓名"),
+    Some(@detector.PiiKind::PersonName),
+  )
+  assert_eq(
+    @detector.infer_header_hint("收货地址"),
+    Some(@detector.PiiKind::Address),
+  )
+  assert_eq(
+    @detector.infer_header_hint("customer_email"),
+    Some(@detector.PiiKind::Email),
+  )
+  assert_eq(
+    @detector.infer_header_hint("联系电话"),
+    Some(@detector.PiiKind::ChinaPhone),
+  )
+  // Product / brand names must not be falsely flagged as person names.
+  assert_eq(@detector.infer_header_hint("product_name"), None)
+  assert_eq(@detector.infer_header_hint("商品名称"), None)
+}
+
+///|
+test "scan_table detects pii columns by both header and cell content" {
+  let raw = "order_id,客户姓名,c_hidden,product_name,收货地址\n" +
+    "ORD-1,张三,13800138000,机械键盘,上海市浦东新区世纪大道1号\n" +
+    "ORD-2,李四,13900139000,无线鼠标,北京市海淀区中关村大街8号\n"
+  let table = @csv.parse(raw)
+  let profiles = @detector.scan_table(table)
+  assert_eq(profiles.length(), 5)
+  assert_eq(profiles[0].inferred_kind, None)
+  assert_eq(profiles[1].inferred_kind, Some(@detector.PiiKind::PersonName))
+  // Even with cryptic header `c_hidden`, cell values reveal ChinaPhone.
+  assert_eq(profiles[2].inferred_kind, Some(@detector.PiiKind::ChinaPhone))
+  assert_eq(profiles[3].inferred_kind, None)
+  assert_eq(profiles[4].inferred_kind, Some(@detector.PiiKind::Address))
+}
