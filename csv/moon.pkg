@@ -1,0 +1,1 @@
+// Package csv provides RFC 4180 CSV/TSV parsing, dialect detection, and serialization.

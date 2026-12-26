@@ -1,0 +1,57 @@
+// Generated file, DON'T EDIT IT
+package "topgoods666-crypto/tablecloak/csv"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn parse(String, dialect? : CsvDialect) -> CsvTable raise CsvError
+
+pub fn parse_records(String, dialect? : CsvDialect) -> Array[Array[String]] raise CsvError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror CsvError {
+  UnclosedQuote(Int32)
+  InvalidQuoteEscape(Int32)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CellCoord {
+  row : Int32
+  col : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CsvDialect {
+  delimiter : Char
+  quote : Char
+  has_header : Bool
+  line_ending : LineEnding
+  has_bom : Bool
+}
+pub fn CsvDialect::default() -> Self
+pub fn CsvDialect::tsv() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CsvTable {
+  headers : Array[String]
+  rows : Array[Array[String]]
+  dialect : CsvDialect
+}
+pub fn CsvTable::clone(Self) -> Self
+pub fn CsvTable::col_count(Self) -> Int32
+pub fn CsvTable::column_index(Self, String) -> Int32?
+pub fn CsvTable::row_count(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LineEnding {
+  Lf
+  CrLf
+}
+
+// Type aliases
+
+// Traits
