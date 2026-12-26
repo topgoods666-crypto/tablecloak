@@ -1,0 +1,38 @@
+// Generated file, DON'T EDIT IT
+package "topgoods666-crypto/tablecloak/vault"
+
+import {
+  "moonbitlang/core/debug",
+  "topgoods666-crypto/tablecloak/detector",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Vault {
+  namespace_prefix : String
+  forward : Map[String, String]
+  reverse : Map[String, VaultEntry]
+  counters : Map[String, Int32]
+  ordered_tokens : Array[String]
+}
+pub fn Vault::detokenize(Self, String) -> String?
+pub fn Vault::detokenize_text(Self, String) -> String
+pub fn Vault::entries(Self) -> Array[VaultEntry]
+pub fn Vault::get_entry(Self, String) -> VaultEntry?
+pub fn Vault::len(Self) -> Int32
+pub fn Vault::new(namespace_prefix? : String) -> Self
+pub fn Vault::tokenize(Self, @detector.PiiKind, String) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VaultEntry {
+  token : String
+  original : String
+  kind : @detector.PiiKind
+}
+
+// Type aliases
+
+// Traits
