@@ -1,11 +1,61 @@
 // Generated file, DON'T EDIT IT
 package "topgoods666-crypto/tablecloak"
 
+import {
+  "moonbitlang/core/debug",
+  "topgoods666-crypto/tablecloak/csv",
+  "topgoods666-crypto/tablecloak/detector",
+  "topgoods666-crypto/tablecloak/policy",
+  "topgoods666-crypto/tablecloak/vault",
+}
+
 // Values
+pub fn cloak_csv(String, policy? : @policy.CloakPolicy, vault? : @vault.Vault, has_header? : Bool) -> CloakOutput raise TableCloakError
+
+pub fn cloak_table(@csv.CsvTable, policy? : @policy.CloakPolicy, vault? : @vault.Vault) -> CloakOutput
+
+pub fn restore_csv(String, @vault.Vault, has_header? : Bool, restore_embedded? : Bool) -> RestoreOutput raise TableCloakError
+
+pub fn restore_csv_with_vault_json(String, String, has_header? : Bool, restore_embedded? : Bool) -> RestoreOutput raise TableCloakError
+
+pub fn restore_table(@csv.CsvTable, @vault.Vault, restore_embedded? : Bool) -> RestoreOutput
+
+pub fn restore_text(String, @vault.Vault) -> String
+
+pub fn scan_csv(String, min_confidence? : Double, has_header? : Bool) -> Array[@detector.ColumnProfile] raise TableCloakError
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror TableCloakError {
+  Csv(@csv.CsvError)
+  Vault(@vault.VaultError)
+  Policy(String)
+}
 
 // Types and methods
+pub struct CloakOutput {
+  table : @csv.CsvTable
+  csv_text : String
+  profiles : Array[@detector.ColumnProfile]
+  actions : Array[ColumnAction]
+  vault : @vault.Vault
+  total_transformed_cells : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ColumnAction {
+  col_index : Int32
+  header : String
+  kind : @detector.PiiKind?
+  strategy : @policy.MaskStrategy
+  transformed_cells : Int32
+}
+
+pub struct RestoreOutput {
+  table : @csv.CsvTable
+  csv_text : String
+  restored_cells : Int32
+}
 
 // Type aliases
 
