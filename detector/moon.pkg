@@ -1,0 +1,1 @@
+// Package detector provides PII format validators and column sensitivity inference.

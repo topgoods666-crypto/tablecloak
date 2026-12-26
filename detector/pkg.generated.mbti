@@ -1,0 +1,53 @@
+// Generated file, DON'T EDIT IT
+package "topgoods666-crypto/tablecloak/detector"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn is_valid_bank_card(String) -> Bool
+
+pub fn is_valid_china_id(String) -> Bool
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CellDetection {
+  kind : PiiKind
+  confidence : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ColumnProfile {
+  col_index : Int32
+  header : String
+  inferred_kind : PiiKind?
+  header_hint : PiiKind?
+  non_empty_count : Int32
+  matched_count : Int32
+  confidence : Double
+  sample_row_indices : Array[Int32]
+}
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum PiiKind {
+  ChinaIdCard
+  BankCard
+  ChinaPhone
+  IntlPhone
+  Email
+  Ipv4
+  SecretKey
+  PersonName
+  Address
+  Custom(String)
+}
+pub fn PiiKind::canonical_name(Self) -> String
+pub fn PiiKind::from_name(String) -> Self
+pub fn PiiKind::token_prefix(Self) -> String
+
+// Type aliases
+
+// Traits
