@@ -2,5 +2,6 @@ import {
   "topgoods666-crypto/tablecloak/csv",
   "topgoods666-crypto/tablecloak/detector",
   "topgoods666-crypto/tablecloak/policy",
+  "topgoods666-crypto/tablecloak/report",
   "topgoods666-crypto/tablecloak/vault",
 }

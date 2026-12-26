@@ -76,3 +76,13 @@ test "cloak_tables preserves cross-table join keys and restores losslessly" {
   assert_eq(restored.tables.get("customers.csv").unwrap().csv_text, customers)
   assert_eq(restored.tables.get("orders.csv").unwrap().csv_text, orders)
 }
+
+///|
+test "audit_csv produces accurate risk report for sensitive tables" {
+  let raw = "sku,buyer_name,phone,bank_card\n" +
+    "SKU-1,张三,13800138000,4532015112830366\n"
+  let rep = @tablecloak.audit_csv(raw, table_name="settlement.csv")
+  assert_eq(rep.overall_risk, @report.RiskLevel::Critical)
+  assert_eq(rep.sensitive_column_count, 3)
+  assert_true(rep.to_markdown().contains("bank_card"))
+}

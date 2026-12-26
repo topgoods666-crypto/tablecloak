@@ -1,0 +1,57 @@
+// Generated file, DON'T EDIT IT
+package "topgoods666-crypto/tablecloak/report"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "topgoods666-crypto/tablecloak/detector",
+  "topgoods666-crypto/tablecloak/policy",
+}
+
+// Values
+pub fn build_audit_report(String, Int32, Array[@detector.ColumnProfile], policy? : @policy.CloakPolicy) -> AuditReport
+
+pub fn classify_risk(@detector.PiiKind?) -> RiskLevel
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AuditReport {
+  table_name : String
+  row_count : Int32
+  col_count : Int32
+  overall_risk : RiskLevel
+  sensitive_column_count : Int32
+  columns : Array[ColumnAudit]
+}
+pub fn AuditReport::to_json_string(Self, indent? : Int32) -> String
+pub fn AuditReport::to_json_value(Self) -> @json.Json
+pub fn AuditReport::to_markdown(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ColumnAudit {
+  col_index : Int32
+  header : String
+  detected_kind : @detector.PiiKind?
+  confidence : Double
+  matched_count : Int32
+  non_empty_count : Int32
+  risk : RiskLevel
+  planned_strategy : @policy.MaskStrategy
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RiskLevel {
+  None
+  Low
+  Medium
+  High
+  Critical
+}
+pub fn RiskLevel::label(Self) -> String
+pub fn RiskLevel::rank(Self) -> Int32
+
+// Type aliases
+
+// Traits

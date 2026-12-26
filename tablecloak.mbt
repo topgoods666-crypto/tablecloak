@@ -199,3 +199,21 @@ pub fn restore_csv_with_vault_json(
 pub fn restore_text(text : String, vault : @vault.Vault) -> String {
   vault.detokenize_text(text)
 }
+
+///|
+/// Scan a CSV/TSV string and build a structured privacy risk audit report.
+pub fn audit_csv(
+  raw : String,
+  table_name~ : String = "input.csv",
+  policy~ : @policy.CloakPolicy = @policy.CloakPolicy::default(),
+  has_header~ : Bool = true,
+) -> @report.AuditReport raise TableCloakError {
+  let table = @csv.parse_auto(raw, has_header~) catch {
+    err => raise TableCloakError::Csv(err)
+  }
+  let profiles = @detector.scan_table(
+    table,
+    min_confidence=policy.min_confidence,
+  )
+  @report.build_audit_report(table_name, table.row_count(), profiles, policy~)
+}

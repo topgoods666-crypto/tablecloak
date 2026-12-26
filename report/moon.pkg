@@ -1,0 +1,4 @@
+import {
+  "topgoods666-crypto/tablecloak/detector",
+  "topgoods666-crypto/tablecloak/policy",
+}

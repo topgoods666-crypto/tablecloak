@@ -6,10 +6,13 @@ import {
   "topgoods666-crypto/tablecloak/csv",
   "topgoods666-crypto/tablecloak/detector",
   "topgoods666-crypto/tablecloak/policy",
+  "topgoods666-crypto/tablecloak/report",
   "topgoods666-crypto/tablecloak/vault",
 }
 
 // Values
+pub fn audit_csv(String, table_name? : String, policy? : @policy.CloakPolicy, has_header? : Bool) -> @report.AuditReport raise TableCloakError
+
 pub fn cloak_csv(String, policy? : @policy.CloakPolicy, vault? : @vault.Vault, has_header? : Bool) -> CloakOutput raise TableCloakError
 
 pub fn cloak_table(@csv.CsvTable, policy? : @policy.CloakPolicy, vault? : @vault.Vault) -> CloakOutput
