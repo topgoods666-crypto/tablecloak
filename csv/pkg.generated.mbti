@@ -8,7 +8,13 @@ import {
 // Values
 pub fn parse(String, dialect? : CsvDialect) -> CsvTable raise CsvError
 
+pub fn parse_auto(String, has_header? : Bool) -> CsvTable raise CsvError
+
 pub fn parse_records(String, dialect? : CsvDialect) -> Array[Array[String]] raise CsvError
+
+pub fn serialize(CsvTable) -> String
+
+pub fn sniff_delimiter(String) -> Char
 
 // Errors
 #derive(Eq, @debug.Debug)
